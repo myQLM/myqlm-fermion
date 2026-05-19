@@ -122,8 +122,12 @@ def circuits_for_correlator(op_a: Obs,
         list<pair<complex, Circuit>>: a list of circuits with associated complex coefficient.
         complex: offset
     """
-    assert op_a.nbqbits == op_b.nbqbits
+    if op_a.nbqbits != op_b.nbqbits:
+        raise ValueError("Operators A and B must act on the same number of qubits.")
     n_qubits = op_a.nbqbits
+
+    if (t_a < 0) or (t_b < 0):
+        raise ValueError("Times t_a and t_b should be positive.")
 
     if t_b > t_a:
         #  <phi|AB|phi> = <phi|B^dag A^dag |phi>^*
@@ -142,8 +146,6 @@ def circuits_for_correlator(op_a: Obs,
     if op_b.constant_coeff:
         op_b_terms.append(Term(op_b.constant_coeff, "", []))
 
-    assert t_a >= t_b >= 0.0
-
     for term_a, term_b in product(op_a_terms, op_b_terms):
 
         _circ_list, _offset = _circuit_for_simple_correlator(n_qubits,
@@ -161,6 +163,21 @@ def circuits_for_correlator(op_a: Obs,
     return circuit_list, offset
 
 def evaluate_circuits(circuit_list, qpu=None, sample_mode=True, nbshots=0):
+    """
+    Evaluate circuits constructed by `circuits_for_correlator` and return the value of
+    the correlator (without offset).
+
+    Args:
+        circuit_list (list<pair<complex, Circuit>>): a list of circuits with associated complex coefficient.
+        qpu (QPU, optional): a QPU for circuit evaluation
+        sample_mode (bool, optional): whether to use sample or observable mode
+        nbshots (int, optional): number of shots to use in sample mode. Ignored in observable mode.
+
+    Returns:
+        complex: the result
+        float: if in sample mode, the standard deviation on the real part of the result
+        float: if in sample mode, the standard deviation on the imaginary part of the result
+    """
     if qpu is None:
         qpu = get_default_qpu()
 
