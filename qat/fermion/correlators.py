@@ -189,6 +189,7 @@ def evaluate_circuits(circuit_list, qpu=None, sample_mode=True, nbshots=0):
         for coeff, circ in circuit_list:
             res = qpu.submit(circ.to_job('SAMPLE', qubits=[0], nbshots=nbshots))
             p = res[0].probability
+            print(p)
             obs = 2 * p - 1
             shot_noise = 2 * sqrt(p * (1 - p))
 

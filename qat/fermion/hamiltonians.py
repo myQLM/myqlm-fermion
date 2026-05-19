@@ -107,6 +107,11 @@ class SpinHamiltonian(Observable):
         # Fast consistency check on the first term inputted.
         self._fast_consistency_check()
 
+    @staticmethod
+    def from_observable(obs: Observable):
+        """Build a SpinHamiltonian from an Observable"""
+        return SpinHamiltonian(nqbits=obs.nbqbits, terms=obs.terms, constant_coeff=obs.constant_coeff)
+
     def __add__(self, other):
         res = super().__add__(other)
         return SpinHamiltonian(res.nbqbits, res.terms, res.constant_coeff)
