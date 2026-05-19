@@ -129,7 +129,7 @@ def circuits_for_correlator(op_a: Obs,
         circuit_list, offset = circuits_for_correlator(op_b.dag(), op_a.dag(), t_b, t_a, time_evol_qroutine, state_prep, real_part_only)
         for i in range(len(circuit_list)):  # conjugate the coefficients
             circuit_list[i] = (circuit_list[i][0].conjugate(), circuit_list[i][1])
-        return circuit_list, offset.conj()
+        return circuit_list, offset.conjugate()
 
     circuit_list = []
     offset = 0.0j
@@ -159,29 +159,32 @@ def circuits_for_correlator(op_a: Obs,
 
     return circuit_list, offset
 
-def evaluate_circuits(circuit_list, n_qubits: int, qpu=None):
-    out = 0.0
-    err_re = 0.0
-    err_im = 0.0
-
+def evaluate_circuits(circuit_list, n_qubits: int, qpu=None, sample_mode=True):
     if qpu is None:
         qpu = get_default_qpu()
 
-    # simu_time = 0.
-    for coeff, circ in circuit_list:
-        if circ is None:
-            out += coeff
-        else:
-            # res = qpu.submit(circ.to_job('OBS', observable=Obs.z(n_qubits, n_qubits + 1)))
+    if sample_mode:
+        out = 0.0
+        err_re = 0.0
+        err_im = 0.0
+
+        for coeff, circ in circuit_list:
             res = qpu.submit(circ.to_job('SAMPLE', qubits=[n_qubits]))
             p = res[0].probability
             obs = 2 * p - 1
             shot_noise = 2 * sqrt(p * (1 - p))
 
-            # print(coeff * res.value, '\t', coeff * res.error)
             out += coeff * obs
             err_re += (coeff.real * shot_noise)**2
             err_im += (coeff.imag * shot_noise)**2
-            # simu_time += float(res.meta_data['simulation_time'])
 
-    return out, sqrt(err_re), sqrt(err_im)
+        return out, sqrt(err_re), sqrt(err_im)
+
+    else: # obs mode
+        out = 0.0
+
+        for coeff, circ in circuit_list:
+            res = qpu.submit(circ.to_job('OBS', observable=Obs.z(n_qubits, n_qubits + 1)))
+            out += coeff * res.value
+
+        return out
