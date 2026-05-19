@@ -50,28 +50,29 @@ def _circuit_for_simple_correlator(n_qubits: int,
 
         prog = Program()
         qubits = prog.qalloc(n_qubits + 1)
+        anc = qubits[0]
 
         if state_prep is not None:
-            prog.apply(state_prep, qubits[:-1])
+            prog.apply(state_prep, qubits[1:])
 
-        prog.apply(H, qubits[-1])
+        prog.apply(H, anc)
         if t1 > 0.:
-            prog.apply(time_evol_qroutine(t1), qubits[:-1])
+            prog.apply(time_evol_qroutine(t1), qubits[1:])
         for idx, pauli in zip(u1.qbits, u1.op):
-            prog.apply(pauli_gate[pauli].ctrl(), qubits[-1], qubits[idx])
+            prog.apply(pauli_gate[pauli].ctrl(), anc, qubits[idx + 1])
 
         if len(u2.qbits) > 0:
             if t2 > 0.:
-                prog.apply(time_evol_qroutine(t2), qubits[:-1])
-            prog.apply(X, qubits[-1])
+                prog.apply(time_evol_qroutine(t2), qubits[1:])
+            prog.apply(X, anc)
             for idx, pauli in zip(u2.qbits, u2.op):
-                prog.apply(pauli_gate[pauli].ctrl(), qubits[-1], qubits[idx])
-            prog.apply(X, qubits[-1])
+                prog.apply(pauli_gate[pauli].ctrl(), anc, qubits[idx + 1])
+            prog.apply(X, anc)
 
         if not real_part:
-            prog.apply(S, qubits[-1])
+            prog.apply(S, anc)
 
-        prog.apply(H, qubits[-1])
+        prog.apply(H, anc)
 
         circuit_list.append((coeff_out, prog.to_circ()))
 
@@ -104,8 +105,8 @@ def circuits_for_correlator(op_a: Obs,
 
     for :math:`t_a \le t_b`. :math:`\psi_0` is the initial state density matrix.
 
-    The correlation functions are obtained through a Hadamard test, whose ancilla is the last qubit.
-    The result is therefore the expectation of Z on the last qubit for each circuit, multiplied
+    The correlation functions are obtained through a Hadamard test, whose ancilla is the first qubit.
+    The result is therefore the expectation of Z on the first qubit for each circuit, multiplied
     by the complex coefficient and summed over circuits. Finally, an offset must be added.
 
     Args:
@@ -159,7 +160,7 @@ def circuits_for_correlator(op_a: Obs,
 
     return circuit_list, offset
 
-def evaluate_circuits(circuit_list, n_qubits: int, qpu=None, sample_mode=True):
+def evaluate_circuits(circuit_list, qpu=None, sample_mode=True, nbshots=0):
     if qpu is None:
         qpu = get_default_qpu()
 
@@ -169,7 +170,7 @@ def evaluate_circuits(circuit_list, n_qubits: int, qpu=None, sample_mode=True):
         err_im = 0.0
 
         for coeff, circ in circuit_list:
-            res = qpu.submit(circ.to_job('SAMPLE', qubits=[n_qubits]))
+            res = qpu.submit(circ.to_job('SAMPLE', qubits=[0], nbshots=nbshots))
             p = res[0].probability
             obs = 2 * p - 1
             shot_noise = 2 * sqrt(p * (1 - p))
@@ -184,7 +185,7 @@ def evaluate_circuits(circuit_list, n_qubits: int, qpu=None, sample_mode=True):
         out = 0.0
 
         for coeff, circ in circuit_list:
-            res = qpu.submit(circ.to_job('OBS', observable=Obs.z(n_qubits, n_qubits + 1)))
+            res = qpu.submit(circ.to_job('OBS', observable=Obs.z(0, circ.nbqbits)))
             out += coeff * res.value
 
         return out

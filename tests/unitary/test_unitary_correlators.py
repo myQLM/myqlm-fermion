@@ -22,7 +22,7 @@ X_mat = np.array([[0, 1], [1, 0]], dtype=float)
 def test_1(t1, t2):
     circuit_list, offset = circuits_for_correlator(Obs.z(0, 1), Obs.z(0, 1), t1, t2, time_evol_qrout)
 
-    res, _, _ = evaluate_circuits(circuit_list, 1)
+    res, _, _ = evaluate_circuits(circuit_list)
     res += offset
     ref_res = cos(0.1 * (t1 - t2))
     assert res == approx(ref_res)
@@ -31,7 +31,7 @@ def test_1(t1, t2):
 def test_2(t1, t2):
     circuit_list, offset = circuits_for_correlator(1j * Obs.z(0, 1), Obs.z(0, 1), t1, t2, time_evol_qrout)
 
-    res, _, _ = evaluate_circuits(circuit_list, 1)
+    res, _, _ = evaluate_circuits(circuit_list)
     res += offset
     ref_res = 1.j * cos(0.1 * (t1 - t2))
     assert res == approx(ref_res)
@@ -48,7 +48,7 @@ def test_3(t1, t2, sample_mode):
     #     print(coeff)
     #     circ.display()
 
-    res = evaluate_circuits(circuit_list, 1, sample_mode=sample_mode)
+    res = evaluate_circuits(circuit_list, sample_mode=sample_mode)
     if sample_mode:
         res, _, _ = res
     res += offset
