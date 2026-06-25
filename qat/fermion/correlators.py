@@ -96,12 +96,12 @@ def circuits_for_correlator(op_a: Obs,
     If `time_evol_qroutine` yields a quantum channel :math:`E`, this corresponds to computing
 
     .. math::
-        \Tr[A E_{t_a - t_b}[B E_{t_b}[\psi_0]]]
+        \mathrm{Tr}[A E_{t_a - t_b}[B E_{t_b}[\psi_0]]]
 
     for :math:`t_a \ge t_b`, and
 
     .. math::
-        \Tr[B^\dagger E_{t_b - t_a}[A^\dagger E_{t_a}[\psi_0]]]^*
+        \mathrm{Tr}[B^\dagger E_{t_b - t_a}[A^\dagger E_{t_a}[\psi_0]]]^*
 
     for :math:`t_a \le t_b`. :math:`\psi_0` is the initial state density matrix.
 
