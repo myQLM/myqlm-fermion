@@ -125,7 +125,7 @@ def gaussian_state_prep_routine(nb_fermionic_modes, theta, slater: Optional[bool
     m = nb_fermionic_modes
 
     if len(theta) != (2 * m**2 - m if not slater else m**2):
-        raise Exception()
+        raise Exception(THETA_EXCP_MSG)
 
     lenm = 2 if slater else 4
 
