@@ -12,6 +12,9 @@ from qat.core import default_gate_set
 from qat.core.circuit_builder.matrix_util import gen_x, gen_y, gen_z
 
 
+THETA_EXCP_MSG = "Theta doesn't have the correct length!"
+
+
 def generalized_pauli_gate(pauli_str: str):
     """Generate an AbstractGate corresponding to the input Pauli string, and add it to the default gate set.
 
@@ -122,7 +125,7 @@ def gaussian_state_prep_routine(nb_fermionic_modes, theta, slater: Optional[bool
     m = nb_fermionic_modes
 
     if len(theta) != (2 * m**2 - m if not slater else m**2):
-        raise Exception("Theta doesn't have the correct length!")
+        raise Exception()
 
     lenm = 2 if slater else 4
 
@@ -247,7 +250,7 @@ def LDCA_routine(
     l_theta_rzz = ncycles * nb_mg_cycles * (M - 1)
 
     if len(theta) != M + l_theta_mg + l_theta_rzz:
-        raise Exception("Theta doesn't have the correct length!")
+        raise Exception(THETA_EXCP_MSG)
 
     if theta_gaussian is not None:
 
@@ -365,7 +368,7 @@ def prepare_R_matrix(nb_fermionic_modes: int, theta: np.ndarray, slater: Optiona
     M = nb_fermionic_modes
 
     if len(theta) != (2 * M**2 - M if not slater else M**2):
-        raise Exception("Theta doesn't have the correct length!")
+        raise Exception(THETA_EXCP_MSG)
 
     # r = exp(2*theta*G), with G generator
     # G: Generator
@@ -392,7 +395,7 @@ def prepare_R_matrix_gradient(nb_fermionic_modes: int, theta: np.ndarray, slater
     M = nb_fermionic_modes
 
     if len(theta) != (2 * M**2 - M if not slater else M**2):
-        raise Exception("Theta doesn't have the correct length!")
+        raise Exception(THETA_EXCP_MSG)
 
     index_pair_list = _make_index_pair_list(M, slater)
 

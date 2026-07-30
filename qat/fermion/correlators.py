@@ -2,14 +2,15 @@
 Tools to build circuits computing correlation functions based on the Hadamard test
 """
 
-from qat.core import Observable as Obs, Term, Circuit
-from qat.lang import Program, X, Y, Z, H, S, RX, QRoutine
-from qat.qpus import get_default_qpu
+from math import sqrt
 from itertools import product
 from typing import List, Tuple, Optional
-from math import sqrt
+from qat.core import Observable as Obs, Term, Circuit
+from qat.lang import Program, X, Y, Z, H, S, QRoutine
+from qat.qpus import get_default_qpu
 
 pauli_gate = {'X': X, 'Y': Y, 'Z': Z}
+
 
 def _circuit_for_simple_correlator(n_qubits: int,
                                    u1: Term,
@@ -35,8 +36,7 @@ def _circuit_for_simple_correlator(n_qubits: int,
     if len(u1.qbits) == 0 and len(u2.qbits) == 0:
         if real_part_only:
             return [], complex(coeff.real)
-        else:
-            return [], coeff
+        return [], coeff
 
     circuit_list = []
 
@@ -45,7 +45,7 @@ def _circuit_for_simple_correlator(n_qubits: int,
         if real_part_only:
             coeff_out = complex(coeff_out.real)
 
-        if coeff_out == 0.0:
+        if not coeff_out:
             continue
 
         prog = Program()
@@ -85,8 +85,7 @@ def circuits_for_correlator(op_a: Obs,
                             t_b: float,
                             time_evol_qroutine,
                             state_prep: Optional[QRoutine] = None,
-                            real_part_only: bool = False,
-                           ) -> Tuple[List[Tuple[complex, Circuit]], complex]:
+                            real_part_only: bool = False) -> Tuple[List[Tuple[complex, Circuit]], complex]:
     r"""
     Produce a list of circuits with complex coefficients that can be used to compute a correlation function
 
@@ -148,19 +147,14 @@ def circuits_for_correlator(op_a: Obs,
 
     for term_a, term_b in product(op_a_terms, op_b_terms):
 
-        _circ_list, _offset = _circuit_for_simple_correlator(n_qubits,
-                                                           term_b,
-                                                           term_a,
-                                                           t_b,
-                                                           t_a - t_b,
-                                                           time_evol_qroutine,
-                                                           state_prep,
-                                                           real_part_only)
+        _circ_list, _offset = _circuit_for_simple_correlator(n_qubits, term_b, term_a, t_b, t_a - t_b,
+                                                             time_evol_qroutine, state_prep, real_part_only)
 
         circuit_list.extend(_circ_list)
         offset += _offset
 
     return circuit_list, offset
+
 
 def evaluate_circuits(circuit_list, qpu=None, sample_mode=True, nbshots=0):
     """
@@ -199,11 +193,11 @@ def evaluate_circuits(circuit_list, qpu=None, sample_mode=True, nbshots=0):
 
         return out, sqrt(err_re), sqrt(err_im)
 
-    else: # obs mode
-        out = 0.0
+    # obs mode
+    out = 0.0
 
-        for coeff, circ in circuit_list:
-            res = qpu.submit(circ.to_job('OBS', observable=Obs.z(0, circ.nbqbits)))
-            out += coeff * res.value
+    for coeff, circ in circuit_list:
+        res = qpu.submit(circ.to_job('OBS', observable=Obs.z(0, circ.nbqbits)))
+        out += coeff * res.value
 
-        return out
+    return out

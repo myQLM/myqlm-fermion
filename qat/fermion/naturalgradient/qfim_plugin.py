@@ -136,7 +136,7 @@ class GradientDescentOptimizer(Optimizer, OffloadedPlugin):
 
         angles = []
 
-        angles.append([val for val in self.parameters_dict.values()])  # Assumes dictionaries are ordered
+        angles.append(list(self.parameters_dict.values()))  # Assumes dictionaries are ordered
 
         pristine_job = self.job(gate_set=self.my_gate_set, **self.parameters_dict)
 
@@ -157,7 +157,7 @@ class GradientDescentOptimizer(Optimizer, OffloadedPlugin):
 
         while self.iterations < self.maxiter and not stopping_criterion:
 
-            q_gradient = {var_key: 0.0 for var_key in self.parameters_dict}
+            q_gradient = dict.fromkeys(self.parameters_dict, 0.0)
 
             for var_key in self.parameters_dict:
 
@@ -202,8 +202,8 @@ class GradientDescentOptimizer(Optimizer, OffloadedPlugin):
             # Perform optimization step (update parameters)
             # $\vec{\vartheta} <- \vec{\vartheta} - \lambda_step * [qfim]^{-1} * \nabla E$
 
-            cur_params = np.array([p_val for p_val in self.parameters_dict.values()])
-            cur_grad = np.array([grad_i for grad_i in q_gradient.values()])
+            cur_params = np.array(list(self.parameters_dict.values()))
+            cur_grad = np.array(list(q_gradient.values()))
 
             # Truncate zero values
             cur_grad = np.real(np.where(np.abs(cur_grad) < 1e-10, 0.0, cur_grad))
@@ -224,7 +224,7 @@ class GradientDescentOptimizer(Optimizer, OffloadedPlugin):
                 self.parameters_dict[param] = cur_params[idx]
 
             # Update Optimization Data
-            angles.append([ang for ang in self.parameters_dict.values()])  # Assumes dictionaries are ordered
+            angles.append(list(self.parameters_dict.values()))  # Assumes dictionaries are ordered
 
             # Temporary for XX gate
             binded_job = self.job(gate_set=self.my_gate_set, **self.parameters_dict)

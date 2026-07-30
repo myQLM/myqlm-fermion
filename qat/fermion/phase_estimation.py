@@ -108,6 +108,7 @@ def perform_phase_estimation(
         but it is misleading.
 
     """
+    modulename = "qat.fermion"
 
     if qpu is None:
         qpu = get_default_qpu()
@@ -132,7 +133,7 @@ def perform_phase_estimation(
 
         raise exceptions_types.QPUException(
             code=exceptions_types.ErrorType.INVALID_ARGS,
-            modulename="qat.fermion",
+            modulename=modulename,
             message="Unrecognised transformation.",
             file=__file__,
             line=current_line_no,
@@ -199,7 +200,7 @@ def perform_phase_estimation(
 
             raise exceptions_types.QPUException(
                 code=exceptions_types.ErrorType.INVALID_ARGS,
-                modulename="qat.fermion",
+                modulename=modulename,
                 message=error_message,
                 file=__file__,
                 line=current_line_no,
@@ -212,7 +213,7 @@ def perform_phase_estimation(
 
             raise exceptions_types.QPUException(
                 code=exceptions_types.ErrorType.INVALID_ARGS,
-                modulename="qat.fermion",
+                modulename=modulename,
                 message=("The state preparation acts on %s qubits " "but the Hamiltonian works with %s qubits.")
                 % (init_vec.arity, n_qubits_H),
                 file=__file__,
